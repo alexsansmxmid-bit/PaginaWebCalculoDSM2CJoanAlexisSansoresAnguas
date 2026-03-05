@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadística y Probabilidad</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+   <!-- Header -->
+   <header>
+       <h1>Tabla de Frecuencias</h1>
+       <p>Análisis estadístico unidimensional y Probabilidad</p>
+   </header>
+
+   <div class="app-container">
+       <!-- Sidebar -->
+       <aside class="sidebar">
+           <!-- Tabs for navigation -->
+           <div class="sidebar-section">
+               <h3>📊 Módulos</h3>
+               <div class="toggle-group">
+                   <button class="toggle-btn active" id="tab-stats">Estadística</button>
+                   <button class="toggle-btn" id="tab-prob">Probabilidad</button>
+               </div>
+           </div>
+
+           <!-- Data Entry for Stats -->
+           <div id="sidebar-stats">
+               <div class="sidebar-section">
+                   <h3>⚙️ Configuración</h3>
+                   <div class="toggle-group">
+                       <button class="toggle-btn active" id="btn-list">Lista de Datos</button>
+                       <button class="toggle-btn" id="btn-table" disabled>Tabla (Valor/Frec)</button>
+                   </div>
+                   <div class="toggle-group mt-2">
+                       <button class="toggle-btn active" id="btn-discrete">Discreta</button>
+                       <button class="toggle-btn" id="btn-continuous" disabled>Continua</button>
+                   </div>
+               </div>
+
+               <div class="sidebar-section bg-white">
+                   <div class="section-header">
+                       <h3>🗄️ Datos <span class="data-count" id="data-count-display">0</span></h3>
+                       <button class="text-btn danger" id="btn-reset">Reiniciar</button>
+                   </div>
+                   <div class="input-group">
+                       <label>Añadir dato individual</label>
+                       <div class="flex-row">
+                           <input type="number" id="single-data-input" placeholder="Valor" step="any">
+                           <button class="btn-primary" id="btn-add-single">+</button>
+                       </div>
+                   </div>
+                   <div class="input-group">
+                       <label>O pegar lista (separada por comas / espacios / saltos)</label>
+                       <textarea id="list-data-input" rows="4" placeholder="Introduce datos separados por comas: 1.2, 3.5, 4..."></textarea>
+                       <button class="btn-secondary mt-2 w-100" id="btn-process-list">Procesar Lista</button>
+                       <button class="btn-outline mt-2 w-100" id="btn-generate-random">Generar 20 Aleatorios</button>
+                   </div>
+               </div>
+           </div>
+
+           <!-- Prob/Sets Entry -->
+           <div id="sidebar-prob" class="hidden">
+               <div class="sidebar-section bg-white">
+                   <h3>🎲 Probabilidad y Conjuntos</h3>
+                   <div class="module-selector">
+                        <select id="prob-module-select">
+                            <option value="sets">Operaciones con Conjuntos</option>
+                            <option value="probability">Probabilidad y Combinatoria</option>
+                        </select>
+                   </div>
+               </div>
+               
+               <div id="prob-inputs-container" class="sidebar-section bg-white mt-3">
+                   <!-- Dynamically populated based on select -->
+               </div>
+           </div>
+       </aside>
+
+       <!-- Main Content -->
+       <main class="main-content">
+           <div id="content-stats">
+               <!-- KPI Cards -->
+               <div class="kpi-grid">
+                   <div class="kpi-card">
+                       <div class="kpi-header"><span class="label">MEDIA</span><span class="symbol">x̄</span></div>
+                       <div class="kpi-value" id="val-mean">-</div>
+                   </div>
+                   <div class="kpi-card">
+                       <div class="kpi-header"><span class="label">MEDIANA</span><span class="symbol">Me</span></div>
+                       <div class="kpi-value" id="val-median">-</div>
+                   </div>
+                   <div class="kpi-card">
+                       <div class="kpi-header"><span class="label">MODA</span><span class="symbol">Mo</span></div>
+                       <div class="kpi-value" id="val-mode">-</div>
+                   </div>
+                   <div class="kpi-card">
+                       <div class="kpi-header"><span class="label">MÍNIMO</span><span class="symbol">Min</span></div>
+                       <div class="kpi-value" id="val-min">-</div>
+                   </div>
+                   <div class="kpi-card">
+                       <div class="kpi-header"><span class="label">MÁXIMO</span><span class="symbol">Max</span></div>
+                       <div class="kpi-value" id="val-max">-</div>
+                   </div>
+                   <div class="kpi-card dark">
+                       <div class="kpi-header"><span class="label">RANGO</span><span class="symbol">R</span></div>
+                       <div class="kpi-value" id="val-range">-</div>
+                       <div class="kpi-subtext">Diferencia Max - Min</div>
+                   </div>
+               </div>
+
+               <!-- Frequency Table -->
+               <div class="card mt-4 table-card">
+                   <div class="card-header">
+                       <h3>TABLA DE FRECUENCIAS</h3>
+                   </div>
+                   <div class="table-responsive">
+                       <table id="freq-table">
+                           <thead>
+                               <tr>
+                                   <th>VALOR (Xi)</th>
+                                   <th>fi</th>
+                                   <th>fr</th>
+                                   <th>Fi</th>
+                                   <th>Fr</th>
+                                   <th>%ACUM.</th>
+                               </tr>
+                           </thead>
+                           <tbody id="freq-table-body">
+                               <tr><td colspan="6" class="text-center text-muted py-4">Esperando datos...</td></tr>
+                           </tbody>
+                       </table>
+                   </div>
+               </div>
+
+               <!-- Charts -->
+               <div class="charts-grid mt-4">
+                   <div class="card chart-card">
+                       <div class="card-header">
+                           <h3>Histograma & Polígono</h3>
+                       </div>
+                       <div class="chart-container">
+                           <canvas id="chart-hist-poly"></canvas>
+                       </div>
+                   </div>
+                   <div class="card chart-card">
+                       <div class="card-header">
+                           <h3>Ojiva (Fi)</h3>
+                       </div>
+                       <div class="chart-container">
+                           <canvas id="chart-ogive"></canvas>
+                       </div>
+                   </div>
+                   <div class="card chart-card full-width">
+                       <div class="card-header">
+                           <h3>Diagrama de Pareto</h3>
+                       </div>
+                       <div class="chart-container">
+                           <canvas id="chart-pareto"></canvas>
+                       </div>
+                   </div>
+               </div>
+           </div>
+
+           <div id="content-prob" class="hidden">
+               <!-- Content area for probability and combinatorics -->
+               <div class="card main-prob-card">
+                  <div class="card-header">
+                      <h3 id="prob-content-title">Operaciones con Conjuntos</h3>
+                  </div>
+                  <div class="prob-content-body" id="prob-content-body">
+                      <!-- Rendered by JS -->
+                  </div>
+               </div>
+           </div>
+       </main>
+   </div>
+   <script src="js/statsLogic.js"></script>
+   <script src="js/chartLogic.js"></script>
+   <script src="js/probLogic.js"></script>
+   <script src="js/main.js"></script>
+</body>
+</html>
